@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep ASSETX prototype state in the client provider; public asset details stay readable without authentication, while complaint submission checks authentication before accepting a report. This preserves the requested QR-first access model until a persistent backend is explicitly enabled.
