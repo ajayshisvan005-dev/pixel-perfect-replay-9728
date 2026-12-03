@@ -29,4 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Keep ASSETX prototype state in the client provider; public asset details stay readable without authentication, while complaint submission checks authentication before accepting a report. This preserves the requested QR-first access model until a persistent backend is explicitly enabled.
+- Keep existing campus prototype modules in their client provider and isolate Cloud administration under `/admin`; this preserves student and lab assistant flows while adding persistent admin records.
+- Protect admin server functions with authenticated role and enabled-account checks, with roles stored separately; route guards alone cannot secure private records.
+- Use public `/equipment/$assetId` QR pages for Cloud inventory and keep existing `/assets/$assetId` URLs unchanged; each module retains its own data source.

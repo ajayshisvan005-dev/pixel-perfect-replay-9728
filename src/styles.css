@@ -188,3 +188,17 @@
     color: var(--primary-foreground);
   }
 }
+
+.admin-area { --radius: 0.5rem; letter-spacing: 0; }
+.admin-input { display:block; width:100%; min-height:40px; border:1px solid var(--input); border-radius:6px; background:var(--card); color:var(--foreground); padding:9px 12px; font-size:13px; font-weight:400; outline:none; }
+.admin-input:focus { border-color:var(--ring); box-shadow:0 0 0 2px var(--primary-soft); }
+.admin-table td { padding:16px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.admin-table tbody tr:hover { background:var(--secondary); }
+.admin-table tbody tr:last-child td { border-bottom:0; }
+.admin-progress { appearance:none; border:none; border-radius:3px; overflow:hidden; background:var(--secondary); }
+.admin-progress::-webkit-progress-bar { background:var(--secondary); }
+.admin-progress::-webkit-progress-value { background:var(--primary); border-radius:3px; }
+.admin-progress::-moz-progress-bar { background:var(--primary); }
+.google-auth { --google-bg:#FFFFFF; --google-border:#747775; --google-text:#1F1F1F; background:var(--google-bg); border-color:var(--google-border); color:var(--google-text); }
+.dark .google-auth { --google-bg:#131314; --google-border:#8E918F; --google-text:#E3E3E3; }
+@media (prefers-reduced-motion: reduce) { .admin-area *, .admin-area *::before, .admin-area *::after { animation:none !important; transition:none !important; } }

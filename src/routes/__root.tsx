@@ -4,17 +4,20 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AssetxProvider } from "@/components/assetx/AssetxProvider";
 import { AppShell } from "@/components/assetx/AppShell";
 import { Toaster } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { AdminSessionContext } from "@/components/admin/SessionContext";
 
 function NotFoundComponent() {
   return (
@@ -125,13 +128,27 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const separateWorkspace = pathname.startsWith("/admin") || pathname === "/auth" || pathname.startsWith("/equipment/");
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setSignedIn(!!session);
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries({ queryKey: ["admin-records"] });
+    });
+    return () => subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AssetxProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
+        <AdminSessionContext.Provider value={{ signedIn }}>
+          {separateWorkspace ? <Outlet /> : <AppShell><Outlet /></AppShell>}
+        </AdminSessionContext.Provider>
         <Toaster position="top-center" richColors />
       </AssetxProvider>
     </QueryClientProvider>
