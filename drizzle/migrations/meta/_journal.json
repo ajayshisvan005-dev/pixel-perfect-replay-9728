@@ -8,6 +8,13 @@
       "when": 1796281750301,
       "tag": "0000_assetx_admin_module",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796450588665,
+      "tag": "0001_harden_admin_trigger_access",
+      "breakpoints": true
     }
   ]
 }

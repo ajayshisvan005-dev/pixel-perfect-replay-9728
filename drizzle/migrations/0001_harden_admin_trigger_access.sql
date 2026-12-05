@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.log_admin_complaint() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.register_admin_member() FROM PUBLIC, anon, authenticated;
+CREATE OR REPLACE FUNCTION public.log_admin_complaint() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE assistant_name text; BEGIN SELECT name INTO assistant_name FROM public.admin_members WHERE id=NEW.assigned_to; INSERT INTO public.admin_history(complaint_id,detail,actor_id) VALUES(NEW.id,CASE WHEN TG_OP='INSERT' THEN 'Complaint registered · ' || NEW.status ELSE 'Status: ' || NEW.status || ' · Priority: ' || NEW.priority || ' · Assignee: ' || COALESCE(assistant_name,'Unassigned') END,auth.uid()); RETURN NEW; END $$;

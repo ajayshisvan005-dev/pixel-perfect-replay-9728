@@ -7,7 +7,7 @@
 - [x] Verify the mobile experience and production build
 
 ## Admin module
-- [ ] Add secure Cloud admin access and validated saved records
-- [ ] Build dashboard, assets, complaints, users, maintenance and reports
-- [ ] Verify admin workflows and preserve existing modules
-- [ ] Provision first administrator (waiting for account email)
+- [x] Add secure Cloud admin access and validated saved records
+- [x] Build dashboard, assets, complaints, users, maintenance and reports
+- [x] Verify admin workflows and preserve existing modules
+- [x] Provision first administrator at the replacement email supplied by the user
