@@ -32,3 +32,4 @@ use the editor.
 - Keep existing campus prototype modules in their client provider and isolate Cloud administration under `/admin`; this preserves student and lab assistant flows while adding persistent admin records.
 - Protect admin server functions with authenticated role and enabled-account checks, with roles stored separately; route guards alone cannot secure private records.
 - Use public `/equipment/$assetId` QR pages for Cloud inventory and keep existing `/assets/$assetId` URLs unchanged; each module retains its own data source.
+- Handle recovery and invitation sessions on public `/reset-password`, and defer auth-callback query reads until the auth lock releases; this prevents password-reset redirects and deadlocks.

@@ -18,6 +18,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WarrantyRouteImport } from './routes/warranty'
@@ -75,6 +76,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScanRoute = ScanRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/maintenance': typeof MaintenanceRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
   '/warranty': typeof WarrantyRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/maintenance': typeof MaintenanceRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
   '/warranty': typeof WarrantyRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/maintenance': typeof MaintenanceRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
   '/warranty': typeof WarrantyRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/notifications'
     | '/profile'
+    | '/reset-password'
     | '/scan'
     | '/settings'
     | '/warranty'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/notifications'
     | '/profile'
+    | '/reset-password'
     | '/scan'
     | '/settings'
     | '/warranty'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/notifications'
     | '/profile'
+    | '/reset-password'
     | '/scan'
     | '/settings'
     | '/warranty'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   MaintenanceRoute: typeof MaintenanceRoute
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ScanRoute: typeof ScanRoute
   SettingsRoute: typeof SettingsRoute
   WarrantyRoute: typeof WarrantyRoute
@@ -378,6 +391,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scan': {
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   MaintenanceRoute: MaintenanceRoute,
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ScanRoute: ScanRoute,
   SettingsRoute: SettingsRoute,
   WarrantyRoute: WarrantyRoute,

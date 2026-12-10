@@ -130,15 +130,34 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const separateWorkspace = pathname.startsWith("/admin") || pathname === "/auth" || pathname.startsWith("/equipment/");
+  const separateWorkspace = pathname.startsWith("/admin") || pathname === "/auth" || pathname === "/reset-password" || pathname.startsWith("/equipment/");
   const [signedIn, setSignedIn] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const query = new URLSearchParams(window.location.search);
+    const linkType = hash.get('type') ?? query.get('type');
+    const passwordLink = linkType === 'recovery' || linkType === 'invite';
+    if (passwordLink && window.location.pathname !== '/reset-password') {
+      void router.navigate({ to: '/reset-password', search: Object.fromEntries(query), hash: window.location.hash.slice(1), replace: true });
+    }
+    void supabase.auth.getSession().then(({ data }) => {
+      setSignedIn(!!data.session);
+      if (data.session && passwordLink) setPasswordRecovery(true);
+    });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSignedIn(!!session);
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecovery(true);
+        if (window.location.pathname !== '/reset-password') void router.navigate({ to: '/reset-password', replace: true });
+      }
+      if (event === 'SIGNED_OUT') setPasswordRecovery(false);
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries({ queryKey: ["admin-records"] });
+      // Auth callbacks run inside the auth lock; defer any reads until it releases.
+      setTimeout(() => {
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") void queryClient.invalidateQueries({ queryKey: ["admin-records"] });
+      }, 0);
     });
     return () => subscription.unsubscribe();
   }, [router, queryClient]);
@@ -146,7 +165,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AssetxProvider>
-        <AdminSessionContext.Provider value={{ signedIn }}>
+        <AdminSessionContext.Provider value={{ signedIn, passwordRecovery }}>
           {separateWorkspace ? <Outlet /> : <AppShell><Outlet /></AppShell>}
         </AdminSessionContext.Provider>
         <Toaster position="top-center" richColors />

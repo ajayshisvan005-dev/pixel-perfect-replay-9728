@@ -11,3 +11,7 @@
 - [x] Build dashboard, assets, complaints, users, maintenance and reports
 - [x] Verify admin workflows and preserve existing modules
 - [x] Provision first administrator at the replacement email supplied by the user
+
+## Password recovery
+- [x] Correct the reset-link loop; tests verify saving and a signed-in browser check verifies rejected passwords stay on the reset page
+- [ ] Set the requested temporary password (blocked: Cloud rejects it as weak; administrator must choose a stronger password)
