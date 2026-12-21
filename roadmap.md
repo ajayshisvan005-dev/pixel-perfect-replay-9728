@@ -15,3 +15,10 @@
 ## Password recovery
 - [x] Correct the reset-link loop; tests verify saving and a signed-in browser check verifies rejected passwords stay on the reset page
 - [ ] Set the requested temporary password (blocked: Cloud rejects it as weak; administrator must choose a stronger password)
+
+## Dashboard usability updates
+- [x] Unify the home account menu and simplify student content
+- [x] Replace dashboard placeholders with saved inventory totals and compact animated statistics
+- [x] Support filtered admin category navigation without changing existing records or authentication
+- [x] Verify student menu, search, themes and logout on phone and desktop; preserve maintenance scheduling
+- [ ] Verify live admin and Cloud maintenance dashboards and saved totals (blocked: Cloud database unavailable; administrator session cannot be obtained)

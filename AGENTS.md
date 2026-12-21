@@ -33,3 +33,5 @@ use the editor.
 - Protect admin server functions with authenticated role and enabled-account checks, with roles stored separately; route guards alone cannot secure private records.
 - Use public `/equipment/$assetId` QR pages for Cloud inventory and keep existing `/assets/$assetId` URLs unchanged; each module retains its own data source.
 - Handle recovery and invitation sessions on public `/reset-password`, and defer auth-callback query reads until the auth lock releases; this prevents password-reset redirects and deadlocks.
+- Student home reads only public Cloud inventory summaries; operational complaint and repair totals stay in the protected admin workspace to preserve the existing data and access boundaries.
+- Dashboard category links encode optional status filters in the existing list URLs, so navigation, refresh and browser history retain the selected category.

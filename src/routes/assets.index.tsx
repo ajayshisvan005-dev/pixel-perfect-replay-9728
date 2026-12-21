@@ -8,6 +8,7 @@ import { categories } from "@/lib/assetx-data";
 import clsx from "clsx";
 
 export const Route = createFileRoute("/assets/")({
+  validateSearch: (search: Record<string, unknown>): { q?: string } => ({ q: typeof search["q"] === "string" ? search["q"] : "" }),
   head: () => ({
     meta: [
       { title: "Asset Register · ASSETX" },
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/assets/")({
 
 function AssetsPage() {
   const { assets, addAsset } = useAssetx();
-  const [query, setQuery] = useState("");
+  const { q } = Route.useSearch();
+  const query = q ?? "";
+  const setQuery = (q: string) => { void navigate({ to: "/assets", search: { q }, replace: true }); };
   const [category, setCategory] = useState("All");
   const [showAdd, setShowAdd] = useState(false);
   const navigate = useNavigate();

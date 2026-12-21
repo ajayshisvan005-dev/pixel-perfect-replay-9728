@@ -1,131 +1,61 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Bell, Boxes, ChevronRight, CircleAlert, Clock3, Moon, QrCode, ScanLine, Sun, TrendingUp, Wrench } from "lucide-react";
-import { Brand, SectionHeader, StatusBadge } from "@/components/assetx/ui";
-import { useAssetx } from "@/components/assetx/AssetxProvider";
-import { recentActivities } from "@/lib/assetx-data";
-import clsx from "clsx";
+import { createFileRoute, ClientOnly, Link, useNavigate } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Suspense, useState, type FormEvent } from 'react';
+import { ArrowRight, Boxes, ChevronRight, CircleAlert, Search, ScanLine } from 'lucide-react';
+import { Brand, SectionHeader, AssetIcon, inputClass } from '@/components/assetx/ui';
+import { HomeMenu } from '@/components/assetx/HomeMenu';
+import { AnimatedCount } from '@/components/assetx/AnimatedCount';
+import { Button } from '@/components/ui/button';
+import { publicDashboardQuery } from '@/lib/admin/public-queries';
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard · ASSETX" },
-      { name: "description", content: "Your institution's assets, maintenance, and issues at a glance with ASSETX." },
-      { property: "og:title", content: "ASSETX Smart Asset Dashboard" },
-      { property: "og:description", content: "Monitor campus assets and act on maintenance from one intelligent dashboard." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: Dashboard,
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [
+    { title: 'Student Home · ASSETX' },
+    { name: 'description', content: 'Find campus equipment, scan asset QR codes, and follow your complaints with ASSETX.' },
+    { property: 'og:title', content: 'Student Home · ASSETX' },
+    { property: 'og:description', content: 'Your campus assets, QR scanner, and personal reporting shortcuts.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary' },
+  ] }),
+  loader: ({ context }) => {
+    // Inventory is a supplemental student tool; do not block the page during outages.
+    if (typeof window !== 'undefined') void context.queryClient.prefetchQuery(publicDashboardQuery);
+  },
+  component: StudentHome,
 });
 
-function Dashboard() {
-  const { assets, issues, notifications, resolvedTheme, toggleTheme } = useAssetx();
-  const unread = notifications.filter((item) => !item.read).length;
-  const openIssues = issues.filter((issue) => issue.status !== "Resolved").length;
+function CampusInventory() {
+  const { data, refetch, isFetching } = useSuspenseQuery(publicDashboardQuery);
+  if (!data.available) return <p role="status" className="my-5 border-y border-border py-4 text-xs text-muted-foreground">Campus inventory is temporarily unavailable. <Button variant="link" size="sm" disabled={isFetching} onClick={() => void refetch()}>Retry</Button></p>;
+  return <>
+    <section aria-label="Campus inventory" className="my-5 flex items-center gap-3 border-y border-border py-4">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary"><Boxes className="size-5"/></span>
+      <div className="flex-1"><h2 className="text-xs font-semibold text-muted-foreground">Total Assets</h2><p className="mt-1 font-display text-2xl font-semibold leading-none"><AnimatedCount value={data.total}/></p></div>
+      <div className="border-l border-border pl-4 text-right"><p className="font-display text-xl font-semibold text-success"><AnimatedCount value={data.active}/></p><p className="mt-1 text-[10px] text-muted-foreground">Active Assets</p></div>
+    </section>
+    <section className="mt-6">
+      <SectionHeader title="Campus equipment"/>
+      <div className="space-y-2.5">{data.assets.map(asset => <Link key={asset.id} to="/equipment/$assetId" params={{assetId: asset.id}} className="surface-panel flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-secondary">
+        <AssetIcon category={asset.category}/><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{asset.name}</span><span className="mt-1 block truncate text-[10px] text-muted-foreground">{asset.id} · {asset.location}</span></span><ChevronRight className="size-4 shrink-0 text-muted-foreground"/>
+      </Link>)}</div>
+      {!data.assets.length && <p className="py-4 text-xs text-muted-foreground">No campus equipment registered yet.</p>}
+    </section>
+  </>;
+}
 
-  return (
-    <div className="animate-enter">
-      <header className="flex items-center justify-between py-4">
-        <Brand />
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={toggleTheme} className="surface-panel flex size-10 items-center justify-center rounded-xl text-muted-foreground transition hover:text-foreground" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}>
-            {resolvedTheme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
-          </button>
-          <Link to="/notifications" className="surface-panel relative flex size-10 items-center justify-center rounded-xl text-muted-foreground transition hover:text-foreground" aria-label={`${unread} unread notifications`}>
-            <Bell className="size-[18px]" />
-            {unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full border-2 border-card bg-destructive" />}
-          </Link>
-          <Link to="/profile" className="scan-gradient ml-0.5 flex size-10 items-center justify-center rounded-xl font-display text-xs font-bold text-primary-foreground" aria-label="Open profile">AM</Link>
-        </div>
-      </header>
-
-      <section className="mb-5 mt-2">
-        <p className="text-xs font-medium text-muted-foreground">Wednesday, 2 December</p>
-        <h1 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.035em]">Good morning, Arjun.</h1>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">Your campus is running smoothly. Here's what needs attention.</p>
-      </section>
-
-      <section className="hero-panel relative overflow-hidden rounded-3xl p-5 text-primary-foreground">
-        <div className="relative z-10 flex items-start justify-between">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary-foreground/65">Institution asset register</p>
-            <div className="mt-3 flex items-end gap-2">
-              <span className="font-display text-[42px] font-semibold leading-none tracking-[-0.06em]">{248 + assets.length - 6}</span>
-              <span className="pb-1 text-xs font-medium text-primary-foreground/65">total assets</span>
-            </div>
-          </div>
-          <span className="flex size-11 items-center justify-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10"><Boxes className="size-5" /></span>
-        </div>
-        <div className="relative z-10 mt-5 flex items-center justify-between border-t border-primary-foreground/10 pt-4">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-foreground/80"><TrendingUp className="size-3.5 text-accent" />12 added this semester</span>
-          <Link to="/assets" className="inline-flex items-center gap-1 text-[11px] font-bold">View register<ArrowRight className="size-3.5" /></Link>
-        </div>
-        <QrCode className="absolute -bottom-7 -right-4 size-32 rotate-6 text-primary-foreground/5" strokeWidth={1} />
-      </section>
-
-      <Link to="/scan" className="surface-panel group my-4 flex items-center gap-4 overflow-hidden rounded-2xl border-primary/25 p-4 transition-colors hover:bg-primary-soft">
-        <span className="scan-gradient float-shadow flex size-12 shrink-0 items-center justify-center rounded-2xl text-primary-foreground"><ScanLine className="size-6" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-[15px] font-semibold">Scan an asset QR</span>
-          <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">Details, service history & quick reporting</span>
-        </span>
-        <ChevronRight className="size-5 text-primary transition-transform group-hover:translate-x-1" />
-      </Link>
-
-      <section className="grid grid-cols-3 gap-2.5">
-        <div className="surface-panel rounded-2xl p-3.5">
-          <span className="mb-3 flex size-8 items-center justify-center rounded-lg bg-success-soft text-success"><Boxes className="size-4" /></span>
-          <p className="font-display text-xl font-semibold">219</p>
-          <p className="mt-1 text-[10px] font-medium leading-4 text-muted-foreground">Active assets</p>
-        </div>
-        <Link to="/maintenance" className="surface-panel rounded-2xl p-3.5 transition hover:bg-secondary">
-          <span className="mb-3 flex size-8 items-center justify-center rounded-lg bg-primary-soft text-primary"><Wrench className="size-4" /></span>
-          <p className="font-display text-xl font-semibold">12</p>
-          <p className="mt-1 text-[10px] font-medium leading-4 text-muted-foreground">Maintenance</p>
-        </Link>
-        <Link to="/issues" className="surface-panel rounded-2xl p-3.5 transition hover:bg-secondary">
-          <span className="mb-3 flex size-8 items-center justify-center rounded-lg bg-destructive-soft text-destructive"><CircleAlert className="size-4" /></span>
-          <p className="font-display text-xl font-semibold">{14 + openIssues}</p>
-          <p className="mt-1 text-[10px] font-medium leading-4 text-muted-foreground">Open issues</p>
-        </Link>
-      </section>
-
-      <section className="mt-7">
-        <SectionHeader title="Needs your attention" action="View schedule" to="/maintenance" />
-        <Link to="/assets/$assetId" params={{ assetId: "AST-316" }} className="surface-panel block rounded-2xl border-l-2 border-l-warning p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"><Clock3 className="size-5" /></span>
-              <div>
-                <h3 className="text-[13px] font-bold">Server Room cooling service</h3>
-                <p className="mt-1 text-[11px] text-muted-foreground">Daikin AC · AST-316</p>
-              </div>
-            </div>
-            <StatusBadge status="In progress" />
-          </div>
-          <div className="mt-3 flex items-center gap-2 border-t border-border pt-3 text-[10px] text-muted-foreground"><Wrench className="size-3.5" />CoolPoint Engineering · Due today, 16:00</div>
-        </Link>
-      </section>
-
-      <section className="mt-7">
-        <SectionHeader title="Recent activity" action="View assets" to="/assets" />
-        <div className="surface-panel rounded-2xl px-4">
-          {recentActivities.map((activity, index) => {
-            const Icon = activity.type === "scan" ? ScanLine : activity.type === "maintenance" ? Wrench : activity.type === "issue" ? CircleAlert : Boxes;
-            return (
-              <div key={activity.id} className={clsx("flex gap-3 py-4", index > 0 && "border-t border-border")}>
-                <span className={clsx("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg", activity.type === "issue" ? "bg-destructive-soft text-destructive" : "bg-primary-soft text-primary")}><Icon className="size-4" /></span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold leading-5">{activity.title}</p>
-                  <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{activity.detail}</p>
-                </div>
-                <span className="shrink-0 pt-1 text-[9px] text-muted-foreground">{activity.time}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </div>
-  );
+function StudentHome() {
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void navigate({to: '/assets', search: {q: query.trim()}});
+  }
+  return <div className="animate-enter">
+    <header className="flex items-center justify-between py-4"><Brand/><HomeMenu/></header>
+    <section className="mb-5 mt-2"><p className="text-[10px] font-semibold uppercase text-primary">Your campus</p><h1 className="mt-2 font-display text-2xl font-semibold">Find. Scan. Stay informed.</h1><p className="mt-2 text-xs leading-5 text-muted-foreground">Campus equipment and your reports, in one place.</p></section>
+    <form onSubmit={search} className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input aria-label="Search campus assets" placeholder="Search assets, IDs or rooms" value={query} onChange={e => setQuery(e.target.value)} className={`${inputClass} pl-9 pr-12`}/><Button type="submit" variant="ghost" size="icon" aria-label="Find assets" className="absolute right-1 top-1/2 -translate-y-1/2"><ArrowRight/></Button></form>
+    <Link to="/scan" className="group my-5 flex items-center gap-4 rounded-lg bg-primary-soft p-4 transition-colors hover:bg-secondary"><span className="scan-gradient flex size-12 shrink-0 items-center justify-center rounded-lg text-primary-foreground"><ScanLine className="size-6"/></span><span className="min-w-0 flex-1"><span className="block font-display text-base font-semibold">Scan an asset QR</span><span className="mt-1 block text-[11px] leading-4 text-muted-foreground">Asset details & service history</span></span><ChevronRight className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1"/></Link>
+    <div className="flex items-center justify-between gap-3 border-y border-border py-4"><span className="flex items-center gap-2 text-xs font-semibold"><CircleAlert className="size-4 text-primary"/>My complaints</span><Button asChild variant="link" size="sm"><Link to="/issues">View status <ArrowRight/></Link></Button></div>
+    <ClientOnly fallback={<p role="status" className="py-5 text-xs text-muted-foreground">Loading campus inventory…</p>}><Suspense fallback={<p role="status" className="py-5 text-xs text-muted-foreground">Loading campus inventory…</p>}><CampusInventory/></Suspense></ClientOnly>
+  </div>;
 }
